@@ -476,15 +476,32 @@
     if (poem.shi_group) kickerParts.push(poem.shi_group);
     if (poem.poem_num) kickerParts.push(`第 ${poem.poem_num} 篇`);
 
+    let aiBarHtml = "";
     let bodyHtml = "";
     if (poem.is_shengshi) {
       bodyHtml = `<div class="shengshi-box">有其義而亡其辭（笙詩，僅存篇目）</div>`;
     } else {
-      bodyHtml = `<div class="poem-body${state.showPinyin ? " with-pinyin" : ""}">`;
-      for (const st of poem.stanzas) {
+      const hasAi = poem.ai_trans && poem.ai_trans.length > 0;
+      if (hasAi) {
+        aiBarHtml = `
+          <div class="poem-inline-bar">
+            <button type="button" class="inline-toggle-btn${state.showAiTrans ? " active" : ""}" id="aiTransToggleBtn" aria-pressed="${state.showAiTrans ? "true" : "false"}">AI譯文</button>
+          </div>
+        `;
+      }
+      bodyHtml = `<div class="poem-body${state.showPinyin ? " with-pinyin" : ""}${state.showAiTrans ? " show-ai-trans" : ""}" id="poemBody">`;
+      for (let i = 0; i < poem.stanzas.length; i++) {
+        const st = poem.stanzas[i];
         bodyHtml += `<div class="stanza">`;
         for (const line of st) {
           bodyHtml += `<p class="stanza-line">${renderPoemLine(line)}</p>`;
+        }
+        if (hasAi && poem.ai_trans[i]) {
+          const transHtml = poem.ai_trans[i]
+            .split("\n")
+            .map((seg) => `<p>${esc(seg)}</p>`)
+            .join("");
+          bodyHtml += `<div class="stanza-trans">${transHtml}</div>`;
         }
         bodyHtml += `</div>`;
       }
@@ -492,17 +509,6 @@
     }
 
     const commentaryItems = [];
-    if (poem.ai_trans && poem.ai_trans.length > 0) {
-      const aiHtml = poem.ai_trans
-        .map((para) => `<p class="tonglun-para">${esc(para)}</p>`)
-        .join("");
-      commentaryItems.push({
-        key: "showAiTrans",
-        title: "AI譯文",
-        cls: "commentary-ai",
-        bodyHtml: aiHtml,
-      });
-    }
     if (poem.tonglun && poem.tonglun.length > 0) {
       const tlHtml = poem.tonglun
         .map((para) => `<p class="tonglun-para">${esc(para)}</p>`)
@@ -572,6 +578,7 @@
           <h2 class="poem-title">${esc(poem.title)}</h2>
           ${poem.chapter_note ? `<div class="poem-chapter-note">${esc(poem.chapter_note)}</div>` : ""}
         </header>
+        ${aiBarHtml}
         ${bodyHtml}
         ${commentariesHtml}
         <div style="text-align:center;font-size:0.8rem;font-family:var(--sans);color:var(--subtle);">
@@ -589,6 +596,17 @@
         </nav>
       </article>
     `;
+
+    const aiBtn = document.getElementById("aiTransToggleBtn");
+    const poemBody = document.getElementById("poemBody");
+    if (aiBtn && poemBody) {
+      aiBtn.addEventListener("click", () => {
+        state.showAiTrans = !state.showAiTrans;
+        aiBtn.classList.toggle("active", state.showAiTrans);
+        aiBtn.setAttribute("aria-pressed", state.showAiTrans ? "true" : "false");
+        poemBody.classList.toggle("show-ai-trans", state.showAiTrans);
+      });
+    }
 
     els.mainContent.querySelectorAll(".commentary-card").forEach((card) => {
       const btn = card.querySelector(".commentary-toggle");
@@ -618,6 +636,13 @@
       return;
     }
     state.currentId = id;
+    // 全局：開關僅作用於當前頁面，切換篇目時預設全部關閉
+    state.showAiTrans = false;
+    state.showTonglun = false;
+    state.showXu = false;
+    state.showLu = false;
+    state.showQi = false;
+    state.showHan = false;
     state.expandedLv1.add(poem.lv1);
     state.expandedLv2.add(poem.lv2);
     if (poem.shi_group) state.expandedShi.add(`${poem.lv2}::${poem.shi_group}`);
