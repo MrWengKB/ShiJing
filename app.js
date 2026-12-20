@@ -5,6 +5,7 @@
     byId: new Map(),
     tree: [], // [{ lv1, count, children: [{ lv2, items: [...] }] }]
     currentId: null,
+    showTonglun: false,
     showXu: false,
     showLu: false,
     showQi: false,
@@ -395,6 +396,17 @@
     }
 
     const commentaryItems = [];
+    if (poem.tonglun && poem.tonglun.length > 0) {
+      const tlHtml = poem.tonglun
+        .map((para) => `<p class="tonglun-para">${esc(para)}</p>`)
+        .join("");
+      commentaryItems.push({
+        key: "showTonglun",
+        title: "詩經通論",
+        cls: "commentary-tonglun",
+        bodyHtml: tlHtml,
+      });
+    }
     if (poem.xu) {
       commentaryItems.push({
         key: "showXu",

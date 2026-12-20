@@ -756,6 +756,22 @@ mark {
   margin: 0;
 }
 
+.commentary-body p.tonglun-para {
+  margin: 0 0 0.7rem;
+  text-indent: 2em;
+}
+
+.commentary-body p.tonglun-para:last-child {
+  margin-bottom: 0;
+}
+
+.commentary-tonglun {
+  border-left-color: #5a3d7a;
+}
+.commentary-tonglun .commentary-toggle {
+  color: #5a3d7a;
+}
+
 .commentary-lu {
   border-left-color: #2b5876;
 }
