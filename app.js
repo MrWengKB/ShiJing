@@ -358,7 +358,8 @@
           }
         }
         if (plainLv2.length > 0) {
-          overviewHtml += `<div class="overview-grid" style="margin-top:0.9rem;">`;
+          overviewHtml += `<h3 class="overview-subhead">${plainLv2.map((x) => esc(x.lv2)).join(" · ")}</h3>`;
+          overviewHtml += `<div class="overview-grid">`;
           for (const n2 of plainLv2) {
             const firstId = n2.items[0].id;
             overviewHtml += `
