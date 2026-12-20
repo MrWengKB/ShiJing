@@ -7,6 +7,7 @@
     tree: [], // [{ lv1, count, children: [{ lv2, items: [...] }] }]
     currentId: null,
     showPinyin: true,
+    showAiTrans: false,
     showTonglun: false,
     showXu: false,
     showLu: false,
@@ -491,6 +492,17 @@
     }
 
     const commentaryItems = [];
+    if (poem.ai_trans && poem.ai_trans.length > 0) {
+      const aiHtml = poem.ai_trans
+        .map((para) => `<p class="tonglun-para">${esc(para)}</p>`)
+        .join("");
+      commentaryItems.push({
+        key: "showAiTrans",
+        title: "AI譯文",
+        cls: "commentary-ai",
+        bodyHtml: aiHtml,
+      });
+    }
     if (poem.tonglun && poem.tonglun.length > 0) {
       const tlHtml = poem.tonglun
         .map((para) => `<p class="tonglun-para">${esc(para)}</p>`)

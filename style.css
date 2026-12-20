@@ -837,6 +837,13 @@ mark {
   margin-bottom: 0;
 }
 
+.commentary-ai {
+  border-left-color: #1e6b6b;
+}
+.commentary-ai .commentary-toggle {
+  color: #1e6b6b;
+}
+
 .commentary-tonglun {
   border-left-color: #5a3d7a;
 }
