@@ -524,7 +524,7 @@
 
     els.brandHome.addEventListener("click", () => {
       if (location.hash) history.pushState(null, "", location.pathname);
-      document.title = "詩經 — 三級目錄全文典藏";
+      document.title = "詩經 — 全文典藏";
       renderHome();
       closeSidebar();
     });
