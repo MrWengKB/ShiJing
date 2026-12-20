@@ -1,10 +1,12 @@
 (() => {
   const state = {
     data: null,
+    pinyin: {},
     poems: [],
     byId: new Map(),
     tree: [], // [{ lv1, count, children: [{ lv2, items: [...] }] }]
     currentId: null,
+    showPinyin: true,
     showTonglun: false,
     showXu: false,
     showLu: false,
@@ -27,6 +29,7 @@
     tocContainer: document.getElementById("tocContainer"),
     breadcrumb: document.getElementById("breadcrumb"),
     mainContent: document.getElementById("mainContent"),
+    togglePinyinBtn: document.getElementById("togglePinyinBtn"),
     fontDownBtn: document.getElementById("fontDownBtn"),
     fontUpBtn: document.getElementById("fontUpBtn"),
   };
@@ -368,6 +371,20 @@
     renderToc();
   }
 
+  function renderPoemLine(line) {
+    if (!state.showPinyin) return esc(line);
+    let out = "";
+    for (const ch of line) {
+      const py = state.pinyin[ch];
+      if (py) {
+        out += `<ruby>${esc(ch)}<rp>(</rp><rt>${esc(py)}</rt><rp>)</rp></ruby>`;
+      } else {
+        out += esc(ch);
+      }
+    }
+    return out;
+  }
+
   function renderPoem(poem) {
     const idx = state.poems.indexOf(poem);
     const prev = idx > 0 ? state.poems[idx - 1] : null;
@@ -384,11 +401,11 @@
     if (poem.is_shengshi) {
       bodyHtml = `<div class="shengshi-box">有其義而亡其辭（笙詩，僅存篇目）</div>`;
     } else {
-      bodyHtml = `<div class="poem-body">`;
+      bodyHtml = `<div class="poem-body${state.showPinyin ? " with-pinyin" : ""}">`;
       for (const st of poem.stanzas) {
         bodyHtml += `<div class="stanza">`;
         for (const line of st) {
-          bodyHtml += `<p class="stanza-line">${esc(line)}</p>`;
+          bodyHtml += `<p class="stanza-line">${renderPoemLine(line)}</p>`;
         }
         bodyHtml += `</div>`;
       }
@@ -562,6 +579,12 @@
       renderToc();
     });
 
+    els.togglePinyinBtn.addEventListener("click", () => {
+      state.showPinyin = !state.showPinyin;
+      els.togglePinyinBtn.classList.toggle("active", state.showPinyin);
+      if (state.currentId) renderPoem(state.byId.get(state.currentId));
+    });
+
     els.fontDownBtn.addEventListener("click", () => {
       state.fontScale = Math.max(1.0, state.fontScale - 0.12);
       applyFontScale();
@@ -596,9 +619,15 @@
   async function init() {
     bindEvents();
     try {
-      const res = await fetch("data/shijing.json");
+      const [res, pyRes] = await Promise.all([
+        fetch("data/shijing.json"),
+        fetch("data/pinyin.json").catch(() => null),
+      ]);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       state.data = await res.json();
+      if (pyRes && pyRes.ok) {
+        state.pinyin = await pyRes.json();
+      }
       state.poems = state.data.poems;
       for (const p of state.poems) state.byId.set(p.id, p);
       state.tree = buildTree(state.poems);

@@ -671,6 +671,26 @@ mark {
   margin: 0 auto 2.2rem;
 }
 
+.poem-body.with-pinyin {
+  line-height: 2.55;
+}
+
+.poem-body ruby {
+  ruby-position: under;
+  -webkit-ruby-position: after;
+  ruby-align: center;
+}
+
+.poem-body rt {
+  font-family: var(--sans);
+  font-size: 0.48em;
+  line-height: 1.15;
+  color: var(--muted);
+  font-weight: 400;
+  letter-spacing: 0;
+  padding: 0 0.08em;
+}
+
 .stanza {
   margin-bottom: 1.65rem;
   text-align: center;
