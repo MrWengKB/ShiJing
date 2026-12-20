@@ -213,8 +213,19 @@
     els.tocContainer.appendChild(frag);
   }
 
+  function updateControlButtons(poem) {
+    const hasXu = Boolean(poem && poem.xu);
+    const hasSchool = (key) =>
+      Boolean(poem && (poem.sanjia || []).some((s) => (s.schools || []).includes(key)));
+    els.toggleXuBtn.hidden = !hasXu;
+    els.toggleLuBtn.hidden = !hasSchool("lu");
+    els.toggleQiBtn.hidden = !hasSchool("qi");
+    els.toggleHanBtn.hidden = !hasSchool("han");
+  }
+
   function renderHome() {
     state.currentId = null;
+    updateControlButtons(null);
     els.breadcrumb.innerHTML = `詩經<span class="sep">›</span>總目`;
     const meta = state.data.meta;
 
@@ -258,6 +269,7 @@
   }
 
   function renderPoem(poem) {
+    updateControlButtons(poem);
     const idx = state.poems.indexOf(poem);
     const prev = idx > 0 ? state.poems[idx - 1] : null;
     const next = idx < state.poems.length - 1 ? state.poems[idx + 1] : null;
@@ -285,27 +297,25 @@
     }
 
     let xuHtml = "";
-    if (state.showXu) {
+    if (state.showXu && poem.xu) {
       xuHtml = `
         <section class="info-panel">
           <h3>毛詩序</h3>
-          ${poem.xu ? `<p>${esc(poem.xu)}</p>` : `<p class="info-empty">本篇維基文庫未收錄毛詩序。</p>`}
+          <p>${esc(poem.xu)}</p>
         </section>
       `;
     }
 
     const renderSchoolPanel = (key, title, cls) => {
       const entries = (poem.sanjia || []).filter((s) => (s.schools || []).includes(key));
-      if (entries.length > 0) {
-        const blocks = entries
-          .map((s) => {
-            const sub = s.label !== title ? `<div class="sanjia-label">${esc(s.label)}</div>` : "";
-            return `<div class="sanjia-entry">${sub}<p>${esc(s.text).replace(/\n+/g, "<br>")}</p></div>`;
-          })
-          .join("");
-        return `<section class="info-panel ${cls}"><h3>${esc(title)}</h3>${blocks}</section>`;
-      }
-      return `<section class="info-panel ${cls}"><h3>${esc(title)}</h3><p class="info-empty">本篇維基文庫暫未收錄${esc(title)}。</p></section>`;
+      if (entries.length === 0) return "";
+      const blocks = entries
+        .map((s) => {
+          const sub = s.label !== title ? `<div class="sanjia-label">${esc(s.label)}</div>` : "";
+          return `<div class="sanjia-entry">${sub}<p>${esc(s.text).replace(/\n+/g, "<br>")}</p></div>`;
+        })
+        .join("");
+      return `<section class="info-panel ${cls}"><h3>${esc(title)}</h3>${blocks}</section>`;
     };
 
     let sanjiaHtml = "";
