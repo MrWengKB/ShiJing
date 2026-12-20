@@ -812,6 +812,115 @@ mark {
   border-radius: 4px;
 }
 
+/* 關於《詩》 */
+.about-toc {
+  margin-top: 0.9rem;
+  font-size: 0.86rem;
+  font-family: var(--sans);
+  color: var(--subtle);
+  line-height: 1.9;
+}
+
+.about-toc a {
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.about-article {
+  font-size: 1rem;
+  line-height: 1.95;
+}
+
+.about-section {
+  margin-bottom: 2.2rem;
+  scroll-margin-top: 4.5rem;
+}
+
+.about-section h2 {
+  font-size: 1.35rem;
+  letter-spacing: 0.1em;
+  margin: 0 0 0.9rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid var(--accent);
+  display: inline-block;
+}
+
+.about-section h3 {
+  font-size: 1.1rem;
+  color: var(--accent);
+  margin: 1.4rem 0 0.55rem;
+  letter-spacing: 0.06em;
+}
+
+.about-section h4 {
+  font-size: 1rem;
+  color: var(--ink);
+  margin: 1.1rem 0 0.4rem;
+}
+
+.about-section p {
+  margin: 0 0 0.95rem;
+  text-indent: 2em;
+}
+
+.about-section ul,
+.about-section ol {
+  margin: 0.4rem 0 1rem;
+  padding-left: 1.6rem;
+}
+
+.about-section li {
+  margin-bottom: 0.45rem;
+}
+
+.about-section blockquote {
+  margin: 0.8rem 0 1rem;
+  padding: 0.6rem 1.1rem;
+  border-left: 3px solid var(--rule);
+  background: rgba(255, 253, 248, 0.7);
+  color: var(--muted);
+}
+
+.about-section blockquote p {
+  text-indent: 0;
+  margin: 0.25rem 0;
+}
+
+.about-table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+
+.about-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  background: var(--paper-card);
+}
+
+.about-table th,
+.about-table td {
+  border: 1px solid var(--rule);
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.about-table th {
+  background: var(--paper-alt);
+  font-weight: 700;
+}
+
+.about-credit {
+  margin: 2rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.82rem;
+  font-family: var(--sans);
+  color: var(--muted);
+  text-align: center;
+}
+
 /* Prev / Next Nav */
 .poem-nav {
   display: flex;
