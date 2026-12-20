@@ -220,7 +220,7 @@
 
     let html = `
       <section class="hero">
-        <h2 class="hero-title">詩經</h2>
+        <h2 class="hero-title"><img src="img/title.png" alt="詩經" class="hero-title-img"></h2>
         <p class="hero-sub">中國最早的詩歌總集，依「國風、雅、頌」三級目錄收錄全文。正文以中文維基文庫本為底本，並附古騰堡計畫本（#23873）逐字異文校勘。</p>
         <div class="hero-stats">
           <span class="stat-pill">共 ${meta.total_poems} 篇（另 ${meta.total_shengshi} 篇笙詩有目無辭）</span>

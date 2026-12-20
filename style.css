@@ -461,11 +461,15 @@ a:hover {
 }
 
 .hero-title {
-  font-size: 2.4rem;
-  letter-spacing: 0.35em;
-  margin: 0 0 0.5rem;
-  padding-left: 0.35em;
-  font-weight: 700;
+  margin: 0 0 0.85rem;
+  line-height: 0;
+}
+
+.hero-title-img {
+  display: inline-block;
+  width: min(260px, 64vw);
+  height: auto;
+  user-select: none;
 }
 
 .hero-sub {
