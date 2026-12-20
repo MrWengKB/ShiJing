@@ -439,24 +439,6 @@ a:hover {
   background: var(--accent-soft);
 }
 
-.ctrl-btn.active-lu {
-  border-color: #2b5876;
-  color: #2b5876;
-  background: #e8f0f5;
-}
-
-.ctrl-btn.active-qi {
-  border-color: #2f6b45;
-  color: #2f6b45;
-  background: #e9f3ec;
-}
-
-.ctrl-btn.active-han {
-  border-color: #8c5a2b;
-  color: #8c5a2b;
-  background: #f5ede4;
-}
-
 .content-wrap {
   max-width: 780px;
   width: 100%;
@@ -614,56 +596,92 @@ a:hover {
   margin: 1rem auto 2rem;
 }
 
-/* Info panels (毛詩序) */
-.info-panel {
+/* Vertically stacked commentary toggles below poem body */
+.commentary-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin: 0 auto 1.6rem;
+  max-width: 38em;
+}
+
+.commentary-card {
   background: var(--paper-card);
   border: 1px solid var(--rule);
   border-left: 3px solid var(--accent);
   border-radius: 6px;
-  padding: 1rem 1.25rem;
-  margin-bottom: 1.25rem;
-  font-size: 0.94rem;
+  overflow: hidden;
 }
 
-.info-panel h3 {
-  margin: 0 0 0.45rem;
+.commentary-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 1.1rem;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--serif);
   font-size: 0.96rem;
-  color: var(--accent);
+  font-weight: 700;
   letter-spacing: 0.08em;
+  color: var(--accent);
+  text-align: left;
+  transition: background-color 0.15s;
 }
 
-.info-panel p {
-  margin: 0;
+.commentary-toggle:hover {
+  background: rgba(30, 27, 24, 0.03);
+}
+
+.commentary-caret {
+  font-size: 0.8rem;
+  transition: transform 0.16s ease;
+  opacity: 0.75;
+}
+
+.commentary-card.open .commentary-caret {
+  transform: rotate(90deg);
+}
+
+.commentary-body {
+  display: none;
+  padding: 0 1.1rem 1rem;
+  font-size: 0.94rem;
   color: var(--ink);
-  line-height: 1.8;
+  line-height: 1.85;
 }
 
-.info-panel .info-empty {
-  color: var(--subtle);
-  font-size: 0.88rem;
+.commentary-card.open .commentary-body {
+  display: block;
 }
 
-.info-lu {
+.commentary-body p {
+  margin: 0;
+}
+
+.commentary-lu {
   border-left-color: #2b5876;
 }
-.info-lu h3,
-.info-lu .sanjia-label {
+.commentary-lu .commentary-toggle,
+.commentary-lu .sanjia-label {
   color: #2b5876;
 }
 
-.info-qi {
+.commentary-qi {
   border-left-color: #2f6b45;
 }
-.info-qi h3,
-.info-qi .sanjia-label {
+.commentary-qi .commentary-toggle,
+.commentary-qi .sanjia-label {
   color: #2f6b45;
 }
 
-.info-han {
+.commentary-han {
   border-left-color: #8c5a2b;
 }
-.info-han h3,
-.info-han .sanjia-label {
+.commentary-han .commentary-toggle,
+.commentary-han .sanjia-label {
   color: #8c5a2b;
 }
 

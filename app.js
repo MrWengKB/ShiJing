@@ -26,10 +26,6 @@
     tocContainer: document.getElementById("tocContainer"),
     breadcrumb: document.getElementById("breadcrumb"),
     mainContent: document.getElementById("mainContent"),
-    toggleXuBtn: document.getElementById("toggleXuBtn"),
-    toggleLuBtn: document.getElementById("toggleLuBtn"),
-    toggleQiBtn: document.getElementById("toggleQiBtn"),
-    toggleHanBtn: document.getElementById("toggleHanBtn"),
     fontDownBtn: document.getElementById("fontDownBtn"),
     fontUpBtn: document.getElementById("fontUpBtn"),
   };
@@ -213,19 +209,8 @@
     els.tocContainer.appendChild(frag);
   }
 
-  function updateControlButtons(poem) {
-    const hasXu = Boolean(poem && poem.xu);
-    const hasSchool = (key) =>
-      Boolean(poem && (poem.sanjia || []).some((s) => (s.schools || []).includes(key)));
-    els.toggleXuBtn.hidden = !hasXu;
-    els.toggleLuBtn.hidden = !hasSchool("lu");
-    els.toggleQiBtn.hidden = !hasSchool("qi");
-    els.toggleHanBtn.hidden = !hasSchool("han");
-  }
-
   function renderHome() {
     state.currentId = null;
-    updateControlButtons(null);
     els.breadcrumb.innerHTML = `詩經<span class="sep">›</span>總目`;
     const meta = state.data.meta;
 
@@ -269,7 +254,6 @@
   }
 
   function renderPoem(poem) {
-    updateControlButtons(poem);
     const idx = state.poems.indexOf(poem);
     const prev = idx > 0 ? state.poems[idx - 1] : null;
     const next = idx < state.poems.length - 1 ? state.poems[idx + 1] : null;
@@ -296,32 +280,55 @@
       bodyHtml += `</div>`;
     }
 
-    let xuHtml = "";
-    if (state.showXu && poem.xu) {
-      xuHtml = `
-        <section class="info-panel">
-          <h3>毛詩序</h3>
-          <p>${esc(poem.xu)}</p>
-        </section>
-      `;
+    const commentaryItems = [];
+    if (poem.xu) {
+      commentaryItems.push({
+        key: "showXu",
+        title: "毛詩序",
+        cls: "commentary-xu",
+        bodyHtml: `<p>${esc(poem.xu)}</p>`,
+      });
+    }
+    const schools = [
+      { key: "showLu", code: "lu", title: "魯詩說", cls: "commentary-lu" },
+      { key: "showQi", code: "qi", title: "齊詩說", cls: "commentary-qi" },
+      { key: "showHan", code: "han", title: "韓詩說", cls: "commentary-han" },
+    ];
+    for (const sc of schools) {
+      const entries = (poem.sanjia || []).filter((s) => (s.schools || []).includes(sc.code));
+      if (entries.length > 0) {
+        const blocks = entries
+          .map((s) => {
+            const sub = s.label !== sc.title ? `<div class="sanjia-label">${esc(s.label)}</div>` : "";
+            return `<div class="sanjia-entry">${sub}<p>${esc(s.text).replace(/\n+/g, "<br>")}</p></div>`;
+          })
+          .join("");
+        commentaryItems.push({
+          key: sc.key,
+          title: sc.title,
+          cls: sc.cls,
+          bodyHtml: blocks,
+        });
+      }
     }
 
-    const renderSchoolPanel = (key, title, cls) => {
-      const entries = (poem.sanjia || []).filter((s) => (s.schools || []).includes(key));
-      if (entries.length === 0) return "";
-      const blocks = entries
-        .map((s) => {
-          const sub = s.label !== title ? `<div class="sanjia-label">${esc(s.label)}</div>` : "";
-          return `<div class="sanjia-entry">${sub}<p>${esc(s.text).replace(/\n+/g, "<br>")}</p></div>`;
-        })
-        .join("");
-      return `<section class="info-panel ${cls}"><h3>${esc(title)}</h3>${blocks}</section>`;
-    };
-
-    let sanjiaHtml = "";
-    if (state.showLu) sanjiaHtml += renderSchoolPanel("lu", "魯詩說", "info-lu");
-    if (state.showQi) sanjiaHtml += renderSchoolPanel("qi", "齊詩說", "info-qi");
-    if (state.showHan) sanjiaHtml += renderSchoolPanel("han", "韓詩說", "info-han");
+    let commentariesHtml = "";
+    if (commentaryItems.length > 0) {
+      commentariesHtml = `<section class="commentary-stack" aria-label="詩序與三家詩說">`;
+      for (const item of commentaryItems) {
+        const isOpen = Boolean(state[item.key]);
+        commentariesHtml += `
+          <div class="commentary-card ${item.cls}${isOpen ? " open" : ""}" data-key="${item.key}">
+            <button type="button" class="commentary-toggle" aria-expanded="${isOpen ? "true" : "false"}">
+              <span class="commentary-title">${esc(item.title)}</span>
+              <span class="commentary-caret">▸</span>
+            </button>
+            <div class="commentary-body">${item.bodyHtml}</div>
+          </div>
+        `;
+      }
+      commentariesHtml += `</section>`;
+    }
 
     const wsUrl = "https://zh.wikisource.org/wiki/" + encodeURIComponent(poem.ws_page);
 
@@ -333,8 +340,7 @@
           ${poem.chapter_note ? `<div class="poem-chapter-note">${esc(poem.chapter_note)}</div>` : ""}
         </header>
         ${bodyHtml}
-        ${xuHtml}
-        ${sanjiaHtml}
+        ${commentariesHtml}
         <div style="text-align:center;font-size:0.8rem;font-family:var(--sans);color:var(--subtle);">
           <a href="${wsUrl}" target="_blank" rel="noopener">查看維基文庫原頁 ↗</a>
         </div>
@@ -350,6 +356,16 @@
         </nav>
       </article>
     `;
+
+    els.mainContent.querySelectorAll(".commentary-card").forEach((card) => {
+      const btn = card.querySelector(".commentary-toggle");
+      const key = card.dataset.key;
+      btn.addEventListener("click", () => {
+        state[key] = !state[key];
+        card.classList.toggle("open", state[key]);
+        btn.setAttribute("aria-expanded", state[key] ? "true" : "false");
+      });
+    });
 
     if (prev) {
       document.getElementById("prevBtn").addEventListener("click", () => selectPoem(prev.id));
@@ -419,24 +435,6 @@
       state.expandedLv2.clear();
       renderToc();
     });
-
-    els.toggleXuBtn.addEventListener("click", () => {
-      state.showXu = !state.showXu;
-      els.toggleXuBtn.classList.toggle("active", state.showXu);
-      if (state.currentId) renderPoem(state.byId.get(state.currentId));
-    });
-
-    const bindSchoolToggle = (btn, prop, activeClass) => {
-      btn.addEventListener("click", () => {
-        state[prop] = !state[prop];
-        btn.classList.toggle("active", state[prop]);
-        btn.classList.toggle(activeClass, state[prop]);
-        if (state.currentId) renderPoem(state.byId.get(state.currentId));
-      });
-    };
-    bindSchoolToggle(els.toggleLuBtn, "showLu", "active-lu");
-    bindSchoolToggle(els.toggleQiBtn, "showQi", "active-qi");
-    bindSchoolToggle(els.toggleHanBtn, "showHan", "active-han");
 
     els.fontDownBtn.addEventListener("click", () => {
       state.fontScale = Math.max(1.0, state.fontScale - 0.12);
