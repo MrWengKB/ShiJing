@@ -101,6 +101,14 @@ a:hover {
   line-height: 1.2;
 }
 
+.brand-title-img {
+  display: block;
+  height: 30px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
 .brand-text p {
   margin: 0.15rem 0 0;
   font-size: 0.76rem;
