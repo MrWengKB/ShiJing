@@ -15,6 +15,7 @@
     fontScale: 1.32,
     expandedLv1: new Set(["國風"]),
     expandedLv2: new Set(["周南"]),
+    expandedShi: new Set(),
   };
 
   const els = {
@@ -138,13 +139,24 @@
       if (!p.is_shengshi) n1.poemCount++;
 
       if (!n1.lv2Map.has(p.lv2)) {
-        const node2 = { lv2: p.lv2, items: [], poemCount: 0 };
+        const node2 = { lv2: p.lv2, items: [], shiGroups: [], shiMap: new Map(), poemCount: 0 };
         n1.lv2Map.set(p.lv2, node2);
         n1.children.push(node2);
       }
       const n2 = n1.lv2Map.get(p.lv2);
       n2.items.push(p);
       if (!p.is_shengshi) n2.poemCount++;
+
+      if (p.shi_group) {
+        if (!n2.shiMap.has(p.shi_group)) {
+          const sg = { name: p.shi_group, key: `${p.lv2}::${p.shi_group}`, items: [], poemCount: 0 };
+          n2.shiMap.set(p.shi_group, sg);
+          n2.shiGroups.push(sg);
+        }
+        const sg = n2.shiMap.get(p.shi_group);
+        sg.items.push(p);
+        if (!p.is_shengshi) sg.poemCount++;
+      }
     }
     return tree;
   }
@@ -213,15 +225,7 @@
         const c2 = document.createElement("div");
         c2.className = "lv2-children";
 
-        let lastShi = null;
-        for (const p of n2.items) {
-          if (p.shi_group && p.shi_group !== lastShi) {
-            lastShi = p.shi_group;
-            const shiEl = document.createElement("div");
-            shiEl.className = "shi-label";
-            shiEl.textContent = p.shi_group;
-            c2.appendChild(shiEl);
-          }
+        const makePoemBtn = (p) => {
           const btn3 = document.createElement("button");
           btn3.type = "button";
           btn3.className =
@@ -229,14 +233,46 @@
             (p.id === state.currentId ? " active" : "") +
             (p.is_shengshi ? " shengshi" : "");
           btn3.dataset.id = p.id;
-
           const meta = p.is_shengshi ? "笙詩" : "";
           btn3.innerHTML = `<span>${esc(p.title)}</span>${meta ? `<span class="item-meta">${meta}</span>` : ""}`;
           btn3.addEventListener("click", () => {
             selectPoem(p.id);
             closeSidebar();
           });
-          c2.appendChild(btn3);
+          return btn3;
+        };
+
+        if (n2.shiGroups.length > 0) {
+          for (const sg of n2.shiGroups) {
+            const gs = document.createElement("div");
+            gs.className = "shi-group" + (state.expandedShi.has(sg.key) ? " expanded" : "");
+
+            const btns = document.createElement("button");
+            btns.type = "button";
+            btns.className = "shi-btn";
+            const sgSheng = sg.items.length - sg.poemCount;
+            const sgBadge = sgSheng > 0 ? `${sg.poemCount}+${sgSheng}` : `${sg.poemCount}`;
+            btns.innerHTML = `<span class="lv1-left"><span class="chevron">▸</span><span>${esc(sg.name)}</span></span><span class="count-badge">${sgBadge}</span>`;
+            btns.addEventListener("click", () => {
+              if (state.expandedShi.has(sg.key)) {
+                state.expandedShi.delete(sg.key);
+                gs.classList.remove("expanded");
+              } else {
+                state.expandedShi.add(sg.key);
+                gs.classList.add("expanded");
+              }
+            });
+
+            const cs = document.createElement("div");
+            cs.className = "shi-children";
+            for (const p of sg.items) cs.appendChild(makePoemBtn(p));
+
+            gs.appendChild(btns);
+            gs.appendChild(cs);
+            c2.appendChild(gs);
+          }
+        } else {
+          for (const p of n2.items) c2.appendChild(makePoemBtn(p));
         }
 
         g2.appendChild(btn2);
@@ -283,19 +319,60 @@
 
     let overviewHtml = "";
     for (const n1 of state.tree) {
-      overviewHtml += `<section class="overview-section"><h2>${esc(n1.lv1)}</h2><div class="overview-grid">`;
-      for (const n2 of n1.children) {
-        const firstId = n2.items[0].id;
-        const shengCount = n2.items.length - n2.poemCount;
-        const desc = shengCount > 0 ? `${n2.poemCount} 篇（含 ${shengCount} 笙詩）` : `${n2.poemCount} 篇`;
-        overviewHtml += `
-          <button type="button" class="overview-card" data-jump="${esc(firstId)}" data-lv1="${esc(n1.lv1)}" data-lv2="${esc(n2.lv2)}">
-            <div class="overview-card-name">${esc(n2.lv2)}</div>
-            <div class="overview-card-meta">${desc} · 首篇《${esc(n2.items[0].title)}》</div>
-          </button>
-        `;
+      overviewHtml += `<section class="overview-section"><h2>${esc(n1.lv1)}</h2>`;
+      const hasAnyShi = n1.children.some((n2) => n2.shiGroups.length > 0);
+      if (!hasAnyShi) {
+        overviewHtml += `<div class="overview-grid">`;
+        for (const n2 of n1.children) {
+          const firstId = n2.items[0].id;
+          overviewHtml += `
+            <button type="button" class="overview-card" data-jump="${esc(firstId)}" data-lv1="${esc(n1.lv1)}" data-lv2="${esc(n2.lv2)}">
+              <div class="overview-card-name">${esc(n2.lv2)}</div>
+              <div class="overview-card-meta">${n2.poemCount} 篇 · 首篇《${esc(n2.items[0].title)}》</div>
+            </button>
+          `;
+        }
+        overviewHtml += `</div>`;
+      } else {
+        const plainLv2 = [];
+        for (const n2 of n1.children) {
+          if (n2.shiGroups.length > 0) {
+            const shengCount = n2.items.length - n2.poemCount;
+            const subMeta = shengCount > 0 ? `${n2.poemCount} 篇（含 ${shengCount} 笙詩）` : `${n2.poemCount} 篇`;
+            overviewHtml += `<h3 class="overview-subhead">${esc(n2.lv2)}<span class="overview-submeta">${subMeta}</span></h3>`;
+            overviewHtml += `<div class="overview-grid">`;
+            for (const sg of n2.shiGroups) {
+              const firstId = sg.items[0].id;
+              const sgSheng = sg.items.length - sg.poemCount;
+              const sgDesc = sgSheng > 0 ? `${sg.poemCount} 篇 + ${sgSheng} 笙詩` : `${sg.poemCount} 篇`;
+              overviewHtml += `
+                <button type="button" class="overview-card" data-jump="${esc(firstId)}" data-lv1="${esc(n1.lv1)}" data-lv2="${esc(n2.lv2)}" data-shi="${esc(sg.key)}">
+                  <div class="overview-card-name">${esc(sg.name)}</div>
+                  <div class="overview-card-meta">${sgDesc} · 首篇《${esc(sg.items[0].title)}》</div>
+                </button>
+              `;
+            }
+            overviewHtml += `</div>`;
+          } else {
+            plainLv2.push(n2);
+          }
+        }
+        if (plainLv2.length > 0) {
+          overviewHtml += `<h3 class="overview-subhead">${plainLv2.map((x) => esc(x.lv2)).join(" · ")}</h3>`;
+          overviewHtml += `<div class="overview-grid">`;
+          for (const n2 of plainLv2) {
+            const firstId = n2.items[0].id;
+            overviewHtml += `
+              <button type="button" class="overview-card" data-jump="${esc(firstId)}" data-lv1="${esc(n1.lv1)}" data-lv2="${esc(n2.lv2)}">
+                <div class="overview-card-name">${esc(n2.lv2)}</div>
+                <div class="overview-card-meta">${n2.poemCount} 篇 · 首篇《${esc(n2.items[0].title)}》</div>
+              </button>
+            `;
+          }
+          overviewHtml += `</div>`;
+        }
       }
-      overviewHtml += `</div></section>`;
+      overviewHtml += `</section>`;
     }
 
     els.mainContent.innerHTML = `
@@ -364,6 +441,7 @@
       card.addEventListener("click", () => {
         state.expandedLv1.add(card.dataset.lv1);
         state.expandedLv2.add(card.dataset.lv2);
+        if (card.dataset.shi) state.expandedShi.add(card.dataset.shi);
         selectPoem(card.dataset.jump);
       });
     });
@@ -530,6 +608,7 @@
     state.currentId = id;
     state.expandedLv1.add(poem.lv1);
     state.expandedLv2.add(poem.lv2);
+    if (poem.shi_group) state.expandedShi.add(`${poem.lv2}::${poem.shi_group}`);
     if (updateHash && location.hash !== "#" + id) {
       history.pushState(null, "", "#" + id);
     }
@@ -568,7 +647,10 @@
     els.expandAllBtn.addEventListener("click", () => {
       for (const n1 of state.tree) {
         state.expandedLv1.add(n1.lv1);
-        for (const n2 of n1.children) state.expandedLv2.add(n2.lv2);
+        for (const n2 of n1.children) {
+          state.expandedLv2.add(n2.lv2);
+          for (const sg of n2.shiGroups) state.expandedShi.add(sg.key);
+        }
       }
       renderToc();
     });
@@ -576,6 +658,7 @@
     els.collapseAllBtn.addEventListener("click", () => {
       state.expandedLv1.clear();
       state.expandedLv2.clear();
+      state.expandedShi.clear();
       renderToc();
     });
 

@@ -220,7 +220,8 @@ a:hover {
 }
 
 .expanded > .lv1-btn .chevron,
-.expanded > .lv2-btn .chevron {
+.expanded > .lv2-btn .chevron,
+.expanded > .shi-btn .chevron {
   transform: rotate(90deg);
 }
 
@@ -278,12 +279,41 @@ a:hover {
   display: block;
 }
 
-.shi-label {
-  font-size: 0.75rem;
-  color: var(--subtle);
-  padding: 0.3rem 0.45rem 0.1rem;
-  font-family: var(--sans);
-  letter-spacing: 0.04em;
+.shi-group {
+  margin-bottom: 0.15rem;
+}
+
+.shi-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.28rem 0.45rem;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 0.86rem;
+  font-weight: 600;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.shi-btn:hover {
+  background: rgba(158, 42, 43, 0.06);
+  color: var(--ink);
+}
+
+.shi-children {
+  display: none;
+  padding-left: 0.75rem;
+  margin: 0.1rem 0 0.25rem 0.65rem;
+  border-left: 1px dashed var(--rule);
+}
+
+.shi-group.expanded > .shi-children {
+  display: block;
 }
 
 .lv3-item {
@@ -597,6 +627,28 @@ mark {
   padding-bottom: 0.35rem;
   border-bottom: 2px solid var(--accent);
   display: inline-block;
+}
+
+.overview-subhead {
+  font-size: 1.05rem;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  margin: 1.15rem 0 0.6rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+.overview-subhead:first-of-type {
+  margin-top: 0.25rem;
+}
+
+.overview-submeta {
+  font-size: 0.78rem;
+  font-family: var(--sans);
+  font-weight: 400;
+  color: var(--subtle);
+  letter-spacing: 0;
 }
 
 .overview-grid {
