@@ -38,6 +38,88 @@
       .replace(/"/g, "&quot;");
   }
 
+  // 繁簡通檢與異體字展開（沿用 ThreeKingdoms fold.js）
+  function toRx(term) {
+    const EXP = window.EXP || {};
+    let src = "";
+    for (const ch of term) {
+      const alts = EXP[ch];
+      src += alts
+        ? "[" + alts.replace(/[\\\]^-]/g, "\\$&") + "]"
+        : ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+    return new RegExp(src, "giu");
+  }
+
+  function hasRx(re, s) {
+    re.lastIndex = 0;
+    return re.test(s);
+  }
+
+  function highlightRange(raw, rxList, start, end) {
+    const marks = [];
+    for (const t of rxList) {
+      t.lastIndex = start;
+      let m;
+      while ((m = t.exec(raw)) && m.index < end) {
+        marks.push([m.index, m.index + m[0].length]);
+        if (!m[0].length) t.lastIndex++;
+      }
+    }
+    marks.sort((x, y) => x[0] - y[0]);
+    let html = "";
+    let cur = start;
+    for (const [a, b] of marks) {
+      if (a < cur) {
+        if (b > cur) {
+          html += "<mark>" + esc(raw.slice(cur, b)) + "</mark>";
+          cur = b;
+        }
+        continue;
+      }
+      html += esc(raw.slice(cur, a)) + "<mark>" + esc(raw.slice(a, b)) + "</mark>";
+      cur = b;
+    }
+    html += esc(raw.slice(cur, end));
+    return html;
+  }
+
+  function searchPoems(query) {
+    const terms = query.trim().split(/\s+/).filter(Boolean);
+    if (!terms.length) return { terms: [], rxList: [], hits: [] };
+    const rxList = terms.map(toRx);
+    const hits = [];
+    for (const p of state.poems) {
+      const fullText = p.stanzas.map((st) => st.join(" ")).join(" ");
+      const metaText = `${p.lv1} ${p.lv2} ${p.shi_group || ""} ${p.title}`;
+      const combined = `${metaText} ${fullText}`;
+      if (rxList.every((re) => hasRx(re, combined))) {
+        let snippetHtml = "";
+        let pos = -1;
+        for (const re of rxList) {
+          re.lastIndex = 0;
+          const m = re.exec(fullText);
+          if (m && (pos < 0 || m.index < pos)) pos = m.index;
+        }
+        if (pos >= 0) {
+          const a = Math.max(0, pos - 12);
+          const b = Math.min(fullText.length, pos + 44);
+          snippetHtml =
+            (a > 0 ? "…" : "") +
+            highlightRange(fullText, rxList, a, b) +
+            (b < fullText.length ? "…" : "");
+        } else if (p.stanzas.length > 0) {
+          snippetHtml = esc(p.stanzas[0][0] || "");
+        } else {
+          snippetHtml = "有其義而亡其辭（笙詩）";
+        }
+        const titleHtml = highlightRange(p.title, rxList, 0, p.title.length);
+        hits.push({ poem: p, titleHtml, snippetHtml });
+      }
+    }
+    return { terms, rxList, hits };
+  }
+
   function buildTree(poems) {
     const lv1Map = new Map();
     const tree = [];
@@ -168,25 +250,7 @@
   }
 
   function renderSearchResults(q) {
-    const hits = [];
-    for (const p of state.poems) {
-      const fullText = p.stanzas.map((st) => st.join("")).join(" ");
-      const inTitle = p.title.includes(q);
-      const inMeta = p.lv1.includes(q) || p.lv2.includes(q) || (p.shi_group && p.shi_group.includes(q));
-      const idx = fullText.indexOf(q);
-      if (inTitle || inMeta || idx !== -1) {
-        let snippet = "";
-        if (idx !== -1) {
-          const start = Math.max(0, idx - 8);
-          snippet = (start > 0 ? "…" : "") + fullText.slice(start, idx + 22) + (idx + 22 < fullText.length ? "…" : "");
-        } else if (p.stanzas.length > 0) {
-          snippet = p.stanzas[0][0] || "";
-        } else {
-          snippet = "有其義而亡其辭（笙詩）";
-        }
-        hits.push({ poem: p, snippet });
-      }
-    }
+    const { hits } = searchPoems(q);
 
     els.tocContainer.innerHTML = "";
     const info = document.createElement("div");
@@ -199,7 +263,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "search-hit";
-      btn.innerHTML = `<div><span class="search-hit-title">${esc(h.poem.title)}</span><span class="search-hit-path">${esc(h.poem.lv1)}・${esc(h.poem.lv2)}</span></div><div class="search-hit-snippet">${esc(h.snippet)}</div>`;
+      btn.innerHTML = `<div><span class="search-hit-title">${h.titleHtml}</span><span class="search-hit-path">${esc(h.poem.lv1)}・${esc(h.poem.lv2)}</span></div><div class="search-hit-snippet">${h.snippetHtml}</div>`;
       btn.addEventListener("click", () => {
         selectPoem(h.poem.id);
         closeSidebar();
@@ -212,36 +276,86 @@
   function renderHome() {
     state.currentId = null;
     els.breadcrumb.innerHTML = `詩經<span class="sep">›</span>總目`;
-    const meta = state.data.meta;
 
-    let html = `
-      <section class="hero">
-        <h2 class="hero-title"><img src="img/title.png" alt="詩經" class="hero-title-img"></h2>
-        <p class="hero-sub">中國最早的詩歌總集，依「國風、雅、頌」三級目錄收錄全文，以中文維基文庫本為底本。</p>
-        <div class="hero-stats">
-          <span class="stat-pill">共 ${meta.total_poems} 篇（另 ${meta.total_shengshi} 篇笙詩有目無辭）</span>
-          <span class="stat-pill">國風 160 篇 · 雅 105 篇 · 頌 40 篇</span>
-        </div>
-      </section>
-    `;
-
+    let overviewHtml = "";
     for (const n1 of state.tree) {
-      html += `<section class="overview-section"><h2>${esc(n1.lv1)}</h2><div class="overview-grid">`;
+      overviewHtml += `<section class="overview-section"><h2>${esc(n1.lv1)}</h2><div class="overview-grid">`;
       for (const n2 of n1.children) {
         const firstId = n2.items[0].id;
         const shengCount = n2.items.length - n2.poemCount;
         const desc = shengCount > 0 ? `${n2.poemCount} 篇（含 ${shengCount} 笙詩）` : `${n2.poemCount} 篇`;
-        html += `
+        overviewHtml += `
           <button type="button" class="overview-card" data-jump="${esc(firstId)}" data-lv1="${esc(n1.lv1)}" data-lv2="${esc(n2.lv2)}">
             <div class="overview-card-name">${esc(n2.lv2)}</div>
             <div class="overview-card-meta">${desc} · 首篇《${esc(n2.items[0].title)}》</div>
           </button>
         `;
       }
-      html += `</div></section>`;
+      overviewHtml += `</div></section>`;
     }
 
-    els.mainContent.innerHTML = html;
+    els.mainContent.innerHTML = `
+      <section class="hero">
+        <h2 class="hero-title"><img src="img/title.png" alt="詩經" class="hero-title-img"></h2>
+        <div class="hero-search-wrap">
+          <div class="hero-search-box">
+            <input type="search" id="homeSearchInput" placeholder="檢索篇名、分類或詩句（支援繁簡通檢，多詞以空格分隔）……" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="檢索詩經全文">
+            <button type="button" class="search-clear" id="homeSearchClear" aria-label="清除搜尋">×</button>
+          </div>
+        </div>
+      </section>
+      <div id="homeSearchResults" class="home-search-results" hidden></div>
+      <div id="homeOverview">${overviewHtml}</div>
+    `;
+
+    const homeInput = document.getElementById("homeSearchInput");
+    const homeClear = document.getElementById("homeSearchClear");
+    const homeResults = document.getElementById("homeSearchResults");
+    const homeOverview = document.getElementById("homeOverview");
+
+    const runHomeSearch = () => {
+      const q = homeInput.value.trim();
+      homeClear.classList.toggle("visible", q.length > 0);
+      if (!q) {
+        homeResults.hidden = true;
+        homeResults.innerHTML = "";
+        homeOverview.hidden = false;
+        return;
+      }
+      const { hits } = searchPoems(q);
+      homeOverview.hidden = true;
+      homeResults.hidden = false;
+      if (hits.length === 0) {
+        homeResults.innerHTML = `<p class="home-search-stat">未找到符合「${esc(q)}」的篇目或詩句。</p>`;
+        return;
+      }
+      let rhtml = `<p class="home-search-stat">找到 ${hits.length} 篇相關篇目</p><div class="home-hit-list">`;
+      for (const h of hits.slice(0, 120)) {
+        const shiPart = h.poem.shi_group ? `・${esc(h.poem.shi_group)}` : "";
+        rhtml += `
+          <button type="button" class="home-hit-card" data-id="${esc(h.poem.id)}">
+            <div class="home-hit-head">
+              <span class="home-hit-title">${h.titleHtml}</span>
+              <span class="home-hit-path">${esc(h.poem.lv1)}・${esc(h.poem.lv2)}${shiPart}</span>
+            </div>
+            <div class="home-hit-snippet">${h.snippetHtml}</div>
+          </button>
+        `;
+      }
+      rhtml += `</div>`;
+      homeResults.innerHTML = rhtml;
+      homeResults.querySelectorAll(".home-hit-card").forEach((btn) => {
+        btn.addEventListener("click", () => selectPoem(btn.dataset.id));
+      });
+    };
+
+    homeInput.addEventListener("input", runHomeSearch);
+    homeClear.addEventListener("click", () => {
+      homeInput.value = "";
+      runHomeSearch();
+      homeInput.focus();
+    });
+
     els.mainContent.querySelectorAll(".overview-card").forEach((card) => {
       card.addEventListener("click", () => {
         state.expandedLv1.add(card.dataset.lv1);
