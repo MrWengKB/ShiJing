@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>詩經 — 三級目錄全文典藏</title>
+  <meta name="description" content="《詩經》繁體中文全文，依國風、雅、頌三級目錄編排，以中文維基文庫本為底本，附古騰堡計畫本（#23873）異文對照。">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="詩經三級目錄">
+      <div class="sidebar-header">
+        <div class="brand" id="brandHome" title="返回總目">
+          <span class="seal">詩</span>
+          <div class="brand-text">
+            <h1>詩經</h1>
+            <p>維基文庫本 · 三百零五篇</p>
+          </div>
+        </div>
+        <div class="search-box">
+          <input type="search" id="searchInput" placeholder="搜尋篇名、分類或詩句……" autocomplete="off">
+          <button type="button" class="search-clear" id="searchClear" aria-label="清除搜尋">×</button>
+        </div>
+        <div class="toc-actions">
+          <button type="button" id="expandAllBtn">全部展開</button>
+          <button type="button" id="collapseAllBtn">全部收合</button>
+        </div>
+      </div>
+      <nav class="toc-scroll" id="tocContainer"></nav>
+    </aside>
+
+    <div class="backdrop" id="backdrop"></div>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-btn" id="menuBtn" aria-label="開啟目錄">☰ 目錄</button>
+          <div class="breadcrumb" id="breadcrumb">詩經 · 總目</div>
+        </div>
+        <div class="topbar-controls">
+          <button type="button" class="ctrl-btn" id="toggleXuBtn" title="顯示或隱藏毛詩序">毛詩序</button>
+          <button type="button" class="ctrl-btn" id="toggleYiwenBtn" title="顯示或隱藏古騰堡本異文">古騰堡異文</button>
+          <button type="button" class="ctrl-btn" id="fontDownBtn" title="縮小字體">A-</button>
+          <button type="button" class="ctrl-btn" id="fontUpBtn" title="放大字體">A+</button>
+        </div>
+      </header>
+
+      <main class="content-wrap" id="mainContent">
+        <p style="text-align:center;color:var(--muted);padding:3rem 0;">載入《詩經》全文中……</p>
+      </main>
+
+      <footer class="site-footer">
+        底本：<a href="https://zh.wikisource.org/wiki/%E8%A9%A9%E7%B6%93" target="_blank" rel="noopener">中文維基文庫《詩經》</a>
+        ｜ 參校：<a href="https://www.gutenberg.org/ebooks/23873" target="_blank" rel="noopener">Project Gutenberg #23873</a>
+        ｜ <a href="yiwen.md" target="_blank" rel="noopener">完整異文比對表（yiwen.md）</a>
+      </footer>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
