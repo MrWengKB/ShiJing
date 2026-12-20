@@ -6,7 +6,9 @@
     tree: [], // [{ lv1, count, children: [{ lv2, items: [...] }] }]
     currentId: null,
     showXu: false,
-    showSanjia: false,
+    showLu: false,
+    showQi: false,
+    showHan: false,
     fontScale: 1.32,
     expandedLv1: new Set(["國風"]),
     expandedLv2: new Set(["周南"]),
@@ -25,7 +27,9 @@
     breadcrumb: document.getElementById("breadcrumb"),
     mainContent: document.getElementById("mainContent"),
     toggleXuBtn: document.getElementById("toggleXuBtn"),
-    toggleSanjiaBtn: document.getElementById("toggleSanjiaBtn"),
+    toggleLuBtn: document.getElementById("toggleLuBtn"),
+    toggleQiBtn: document.getElementById("toggleQiBtn"),
+    toggleHanBtn: document.getElementById("toggleHanBtn"),
     fontDownBtn: document.getElementById("fontDownBtn"),
     fontUpBtn: document.getElementById("fontUpBtn"),
   };
@@ -290,30 +294,24 @@
       `;
     }
 
-    let sanjiaHtml = "";
-    if (state.showSanjia) {
-      if (poem.sanjia && poem.sanjia.length > 0) {
-        const blocks = poem.sanjia
-          .map(
-            (s) =>
-              `<div class="sanjia-entry"><div class="sanjia-label">${esc(s.label)}</div><p>${esc(s.text).replace(/\n+/g, "<br>")}</p></div>`
-          )
+    const renderSchoolPanel = (key, title, cls) => {
+      const entries = (poem.sanjia || []).filter((s) => (s.schools || []).includes(key));
+      if (entries.length > 0) {
+        const blocks = entries
+          .map((s) => {
+            const sub = s.label !== title ? `<div class="sanjia-label">${esc(s.label)}</div>` : "";
+            return `<div class="sanjia-entry">${sub}<p>${esc(s.text).replace(/\n+/g, "<br>")}</p></div>`;
+          })
           .join("");
-        sanjiaHtml = `
-          <section class="info-panel info-sanjia">
-            <h3>三家詩說</h3>
-            ${blocks}
-          </section>
-        `;
-      } else {
-        sanjiaHtml = `
-          <section class="info-panel info-sanjia">
-            <h3>三家詩說</h3>
-            <p class="info-empty">本篇維基文庫暫未收錄三家詩說。</p>
-          </section>
-        `;
+        return `<section class="info-panel ${cls}"><h3>${esc(title)}</h3>${blocks}</section>`;
       }
-    }
+      return `<section class="info-panel ${cls}"><h3>${esc(title)}</h3><p class="info-empty">本篇維基文庫暫未收錄${esc(title)}。</p></section>`;
+    };
+
+    let sanjiaHtml = "";
+    if (state.showLu) sanjiaHtml += renderSchoolPanel("lu", "魯詩說", "info-lu");
+    if (state.showQi) sanjiaHtml += renderSchoolPanel("qi", "齊詩說", "info-qi");
+    if (state.showHan) sanjiaHtml += renderSchoolPanel("han", "韓詩說", "info-han");
 
     const wsUrl = "https://zh.wikisource.org/wiki/" + encodeURIComponent(poem.ws_page);
 
@@ -418,11 +416,17 @@
       if (state.currentId) renderPoem(state.byId.get(state.currentId));
     });
 
-    els.toggleSanjiaBtn.addEventListener("click", () => {
-      state.showSanjia = !state.showSanjia;
-      els.toggleSanjiaBtn.classList.toggle("active", state.showSanjia);
-      if (state.currentId) renderPoem(state.byId.get(state.currentId));
-    });
+    const bindSchoolToggle = (btn, prop, activeClass) => {
+      btn.addEventListener("click", () => {
+        state[prop] = !state[prop];
+        btn.classList.toggle("active", state[prop]);
+        btn.classList.toggle(activeClass, state[prop]);
+        if (state.currentId) renderPoem(state.byId.get(state.currentId));
+      });
+    };
+    bindSchoolToggle(els.toggleLuBtn, "showLu", "active-lu");
+    bindSchoolToggle(els.toggleQiBtn, "showQi", "active-qi");
+    bindSchoolToggle(els.toggleHanBtn, "showHan", "active-han");
 
     els.fontDownBtn.addEventListener("click", () => {
       state.fontScale = Math.max(1.0, state.fontScale - 0.12);

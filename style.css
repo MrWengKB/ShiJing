@@ -414,7 +414,9 @@ a:hover {
 .topbar-controls {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.38rem;
   flex-shrink: 0;
   font-family: var(--sans);
 }
@@ -424,8 +426,8 @@ a:hover {
   background: var(--paper-card);
   color: var(--muted);
   border-radius: 5px;
-  padding: 0.26rem 0.55rem;
-  font-size: 0.78rem;
+  padding: 0.24rem 0.5rem;
+  font-size: 0.76rem;
   cursor: pointer;
   transition: all 0.15s;
 }
@@ -435,6 +437,24 @@ a:hover {
   border-color: var(--accent);
   color: var(--accent);
   background: var(--accent-soft);
+}
+
+.ctrl-btn.active-lu {
+  border-color: #2b5876;
+  color: #2b5876;
+  background: #e8f0f5;
+}
+
+.ctrl-btn.active-qi {
+  border-color: #2f6b45;
+  color: #2f6b45;
+  background: #e9f3ec;
+}
+
+.ctrl-btn.active-han {
+  border-color: #8c5a2b;
+  color: #8c5a2b;
+  background: #f5ede4;
 }
 
 .content-wrap {
@@ -623,12 +643,28 @@ a:hover {
   font-size: 0.88rem;
 }
 
-.info-sanjia {
-  border-left-color: #2f6b45;
+.info-lu {
+  border-left-color: #2b5876;
+}
+.info-lu h3,
+.info-lu .sanjia-label {
+  color: #2b5876;
 }
 
-.info-sanjia h3 {
+.info-qi {
+  border-left-color: #2f6b45;
+}
+.info-qi h3,
+.info-qi .sanjia-label {
   color: #2f6b45;
+}
+
+.info-han {
+  border-left-color: #8c5a2b;
+}
+.info-han h3,
+.info-han .sanjia-label {
+  color: #8c5a2b;
 }
 
 .sanjia-entry + .sanjia-entry {
@@ -638,9 +674,8 @@ a:hover {
 }
 
 .sanjia-label {
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 700;
-  color: #2f6b45;
   margin-bottom: 0.25rem;
 }
 
