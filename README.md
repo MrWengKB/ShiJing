@@ -2,8 +2,6 @@
 
 《詩經》繁體中文全文閱讀網站，依傳統「國風、雅、頌」三級目錄編排，收錄三百零五篇有辭詩歌及六篇小雅笙詩（共三百一十一目），附《毛詩序》及魯、齊、韓三家詩說獨立開關。
 
-- 線上網站：https://shijing.mrwengkb.com
-- 編輯體例：[fanli.html](fanli.html)
 - 開發過程與技術細節：[work-process.md](work-process.md)
 
 ## 網站內容與功能
