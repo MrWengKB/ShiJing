@@ -476,20 +476,12 @@
     if (poem.shi_group) kickerParts.push(poem.shi_group);
     if (poem.poem_num) kickerParts.push(`第 ${poem.poem_num} 篇`);
 
-    let aiBarHtml = "";
     let bodyHtml = "";
     if (poem.is_shengshi) {
       bodyHtml = `<div class="shengshi-box">有其義而亡其辭（笙詩，僅存篇目）</div>`;
     } else {
       const hasAi = poem.ai_trans && poem.ai_trans.length > 0;
-      if (hasAi) {
-        aiBarHtml = `
-          <div class="poem-inline-bar">
-            <button type="button" class="inline-toggle-btn${state.showAiTrans ? " active" : ""}" id="aiTransToggleBtn" aria-pressed="${state.showAiTrans ? "true" : "false"}">AI譯文</button>
-          </div>
-        `;
-      }
-      bodyHtml = `<div class="poem-body${state.showPinyin ? " with-pinyin" : ""}${state.showAiTrans ? " show-ai-trans" : ""}" id="poemBody">`;
+      bodyHtml = `<div class="poem-body${state.showPinyin ? " with-pinyin" : ""}" id="poemBody">`;
       for (let i = 0; i < poem.stanzas.length; i++) {
         const st = poem.stanzas[i];
         bodyHtml += `<div class="stanza">`;
@@ -501,7 +493,14 @@
             .split("\n")
             .map((seg) => `<p>${esc(seg)}</p>`)
             .join("");
-          bodyHtml += `<div class="stanza-trans">${transHtml}</div>`;
+          bodyHtml += `
+            <div class="stanza-ai">
+              <button type="button" class="stanza-ai-btn" aria-expanded="false">
+                <span>AI譯文</span><span class="stanza-ai-caret">▸</span>
+              </button>
+              <div class="stanza-trans">${transHtml}</div>
+            </div>
+          `;
         }
         bodyHtml += `</div>`;
       }
@@ -578,7 +577,6 @@
           <h2 class="poem-title">${esc(poem.title)}</h2>
           ${poem.chapter_note ? `<div class="poem-chapter-note">${esc(poem.chapter_note)}</div>` : ""}
         </header>
-        ${aiBarHtml}
         ${bodyHtml}
         ${commentariesHtml}
         <div style="text-align:center;font-size:0.8rem;font-family:var(--sans);color:var(--subtle);">
@@ -597,16 +595,13 @@
       </article>
     `;
 
-    const aiBtn = document.getElementById("aiTransToggleBtn");
-    const poemBody = document.getElementById("poemBody");
-    if (aiBtn && poemBody) {
-      aiBtn.addEventListener("click", () => {
-        state.showAiTrans = !state.showAiTrans;
-        aiBtn.classList.toggle("active", state.showAiTrans);
-        aiBtn.setAttribute("aria-pressed", state.showAiTrans ? "true" : "false");
-        poemBody.classList.toggle("show-ai-trans", state.showAiTrans);
+    els.mainContent.querySelectorAll(".stanza-ai").forEach((box) => {
+      const btn = box.querySelector(".stanza-ai-btn");
+      btn.addEventListener("click", () => {
+        const isOpen = box.classList.toggle("open");
+        btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
       });
-    }
+    });
 
     els.mainContent.querySelectorAll(".commentary-card").forEach((card) => {
       const btn = card.querySelector(".commentary-toggle");
