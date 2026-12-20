@@ -719,6 +719,26 @@ a:hover {
   margin-bottom: 0.25rem;
 }
 
+/* 凡例 */
+.fanli-list {
+  margin: 0;
+  padding: 0 0 0 1.5rem;
+  font-size: 0.98rem;
+  line-height: 1.95;
+}
+
+.fanli-list li {
+  margin-bottom: 0.9rem;
+}
+
+.fanli-list code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.86em;
+  background: rgba(158, 42, 43, 0.08);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+}
+
 /* Prev / Next Nav */
 .poem-nav {
   display: flex;
