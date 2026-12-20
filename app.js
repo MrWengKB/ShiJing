@@ -6,7 +6,6 @@
     tree: [], // [{ lv1, count, children: [{ lv2, items: [...] }] }]
     currentId: null,
     showXu: false,
-    showYiwen: false,
     fontScale: 1.32,
     expandedLv1: new Set(["國風"]),
     expandedLv2: new Set(["周南"]),
@@ -25,7 +24,6 @@
     breadcrumb: document.getElementById("breadcrumb"),
     mainContent: document.getElementById("mainContent"),
     toggleXuBtn: document.getElementById("toggleXuBtn"),
-    toggleYiwenBtn: document.getElementById("toggleYiwenBtn"),
     fontDownBtn: document.getElementById("fontDownBtn"),
     fontUpBtn: document.getElementById("fontUpBtn"),
   };
@@ -144,11 +142,7 @@
             (p.is_shengshi ? " shengshi" : "");
           btn3.dataset.id = p.id;
 
-          const meta = p.is_shengshi
-            ? "笙詩"
-            : (p.variants && p.variants.length > 0) || (p.gut_title && p.gut_title !== p.title)
-              ? "異"
-              : "";
+          const meta = p.is_shengshi ? "笙詩" : "";
           btn3.innerHTML = `<span>${esc(p.title)}</span>${meta ? `<span class="item-meta">${meta}</span>` : ""}`;
           btn3.addEventListener("click", () => {
             selectPoem(p.id);
@@ -175,7 +169,7 @@
     const hits = [];
     for (const p of state.poems) {
       const fullText = p.stanzas.map((st) => st.join("")).join(" ");
-      const inTitle = p.title.includes(q) || (p.gut_title && p.gut_title.includes(q));
+      const inTitle = p.title.includes(q);
       const inMeta = p.lv1.includes(q) || p.lv2.includes(q) || (p.shi_group && p.shi_group.includes(q));
       const idx = fullText.indexOf(q);
       if (inTitle || inMeta || idx !== -1) {
@@ -221,11 +215,10 @@
     let html = `
       <section class="hero">
         <h2 class="hero-title"><img src="img/title.png" alt="詩經" class="hero-title-img"></h2>
-        <p class="hero-sub">中國最早的詩歌總集，依「國風、雅、頌」三級目錄收錄全文。正文以中文維基文庫本為底本，並附古騰堡計畫本（#23873）逐字異文校勘。</p>
+        <p class="hero-sub">中國最早的詩歌總集，依「國風、雅、頌」三級目錄收錄全文，以中文維基文庫本為底本。</p>
         <div class="hero-stats">
           <span class="stat-pill">共 ${meta.total_poems} 篇（另 ${meta.total_shengshi} 篇笙詩有目無辭）</span>
-          <span class="stat-pill">篇題異文 ${meta.title_diff_count} 篇</span>
-          <span class="stat-pill">正文異文 ${meta.text_diff_poems} 篇（${meta.text_diff_ops} 處）</span>
+          <span class="stat-pill">國風 160 篇 · 雅 105 篇 · 頌 40 篇</span>
         </div>
       </section>
     `;
@@ -295,40 +288,6 @@
       `;
     }
 
-    let yiwenHtml = "";
-    if (state.showYiwen && !poem.is_shengshi) {
-      const hasTitleDiff = poem.gut_title && poem.gut_title !== poem.title;
-      const hasTextDiff = poem.variants && poem.variants.length > 0;
-      if (hasTitleDiff || hasTextDiff) {
-        let items = "";
-        if (hasTitleDiff) {
-          items += `<li>篇題：維基文庫作 <span class="v-ws">《${esc(poem.title)}》</span> → 古騰堡本作 <span class="v-gut">《${esc(poem.gut_title)}》</span></li>`;
-        }
-        for (const op of poem.variants || []) {
-          if (op.tag === "replace") {
-            items += `<li>${esc(op.ctx_l)}<span class="v-ws">【${esc(op.ws)}】</span>${esc(op.ctx_r)} → 古騰堡作 <span class="v-gut">【${esc(op.gut)}】</span></li>`;
-          } else if (op.tag === "delete") {
-            items += `<li>${esc(op.ctx_l)}<span class="v-ws">【${esc(op.ws)}】</span>${esc(op.ctx_r)} → 古騰堡<strong>脫此字</strong></li>`;
-          } else if (op.tag === "insert") {
-            items += `<li>${esc(op.ctx_l)}｜${esc(op.ctx_r)} → 古騰堡<strong>多出 <span class="v-gut">【${esc(op.gut)}】</span></strong></li>`;
-          }
-        }
-        yiwenHtml = `
-          <section class="info-panel">
-            <h3>古騰堡本（#23873）異文對照</h3>
-            <ul class="variant-list">${items}</ul>
-          </section>
-        `;
-      } else {
-        yiwenHtml = `
-          <section class="info-panel">
-            <h3>古騰堡本（#23873）異文對照</h3>
-            <p>本篇正文文字與古騰堡本無異（純標點體例差異不計）。</p>
-          </section>
-        `;
-      }
-    }
-
     const wsUrl = "https://zh.wikisource.org/wiki/" + encodeURIComponent(poem.ws_page);
 
     els.mainContent.innerHTML = `
@@ -340,7 +299,6 @@
         </header>
         ${bodyHtml}
         ${xuHtml}
-        ${yiwenHtml}
         <div style="text-align:center;font-size:0.8rem;font-family:var(--sans);color:var(--subtle);">
           <a href="${wsUrl}" target="_blank" rel="noopener">查看維基文庫原頁 ↗</a>
         </div>
@@ -429,12 +387,6 @@
     els.toggleXuBtn.addEventListener("click", () => {
       state.showXu = !state.showXu;
       els.toggleXuBtn.classList.toggle("active", state.showXu);
-      if (state.currentId) renderPoem(state.byId.get(state.currentId));
-    });
-
-    els.toggleYiwenBtn.addEventListener("click", () => {
-      state.showYiwen = !state.showYiwen;
-      els.toggleYiwenBtn.classList.toggle("active", state.showYiwen);
       if (state.currentId) renderPoem(state.byId.get(state.currentId));
     });
 

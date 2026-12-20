@@ -601,7 +601,7 @@ a:hover {
   margin: 1rem auto 2rem;
 }
 
-/* Info panels (毛詩序 / 古騰堡異文) */
+/* Info panels (毛詩序) */
 .info-panel {
   background: var(--paper-card);
   border: 1px solid var(--rule);
@@ -623,26 +623,6 @@ a:hover {
   margin: 0;
   color: var(--ink);
   line-height: 1.8;
-}
-
-.variant-list {
-  margin: 0.4rem 0 0;
-  padding-left: 1.2rem;
-  font-size: 0.9rem;
-}
-
-.variant-list li {
-  margin-bottom: 0.3rem;
-}
-
-.v-ws {
-  color: var(--accent);
-  font-weight: 700;
-}
-
-.v-gut {
-  color: #2b5876;
-  font-weight: 700;
 }
 
 /* Prev / Next Nav */
