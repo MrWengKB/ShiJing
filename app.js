@@ -6,6 +6,7 @@
     tree: [], // [{ lv1, count, children: [{ lv2, items: [...] }] }]
     currentId: null,
     showXu: false,
+    showSanjia: false,
     fontScale: 1.32,
     expandedLv1: new Set(["國風"]),
     expandedLv2: new Set(["周南"]),
@@ -24,6 +25,7 @@
     breadcrumb: document.getElementById("breadcrumb"),
     mainContent: document.getElementById("mainContent"),
     toggleXuBtn: document.getElementById("toggleXuBtn"),
+    toggleSanjiaBtn: document.getElementById("toggleSanjiaBtn"),
     fontDownBtn: document.getElementById("fontDownBtn"),
     fontUpBtn: document.getElementById("fontUpBtn"),
   };
@@ -279,13 +281,38 @@
     }
 
     let xuHtml = "";
-    if (state.showXu && poem.xu) {
+    if (state.showXu) {
       xuHtml = `
         <section class="info-panel">
           <h3>毛詩序</h3>
-          <p>${esc(poem.xu)}</p>
+          ${poem.xu ? `<p>${esc(poem.xu)}</p>` : `<p class="info-empty">本篇維基文庫未收錄毛詩序。</p>`}
         </section>
       `;
+    }
+
+    let sanjiaHtml = "";
+    if (state.showSanjia) {
+      if (poem.sanjia && poem.sanjia.length > 0) {
+        const blocks = poem.sanjia
+          .map(
+            (s) =>
+              `<div class="sanjia-entry"><div class="sanjia-label">${esc(s.label)}</div><p>${esc(s.text).replace(/\n+/g, "<br>")}</p></div>`
+          )
+          .join("");
+        sanjiaHtml = `
+          <section class="info-panel info-sanjia">
+            <h3>三家詩說</h3>
+            ${blocks}
+          </section>
+        `;
+      } else {
+        sanjiaHtml = `
+          <section class="info-panel info-sanjia">
+            <h3>三家詩說</h3>
+            <p class="info-empty">本篇維基文庫暫未收錄三家詩說。</p>
+          </section>
+        `;
+      }
     }
 
     const wsUrl = "https://zh.wikisource.org/wiki/" + encodeURIComponent(poem.ws_page);
@@ -299,6 +326,7 @@
         </header>
         ${bodyHtml}
         ${xuHtml}
+        ${sanjiaHtml}
         <div style="text-align:center;font-size:0.8rem;font-family:var(--sans);color:var(--subtle);">
           <a href="${wsUrl}" target="_blank" rel="noopener">查看維基文庫原頁 ↗</a>
         </div>
@@ -387,6 +415,12 @@
     els.toggleXuBtn.addEventListener("click", () => {
       state.showXu = !state.showXu;
       els.toggleXuBtn.classList.toggle("active", state.showXu);
+      if (state.currentId) renderPoem(state.byId.get(state.currentId));
+    });
+
+    els.toggleSanjiaBtn.addEventListener("click", () => {
+      state.showSanjia = !state.showSanjia;
+      els.toggleSanjiaBtn.classList.toggle("active", state.showSanjia);
       if (state.currentId) renderPoem(state.byId.get(state.currentId));
     });
 
