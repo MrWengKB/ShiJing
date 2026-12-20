@@ -18,14 +18,29 @@
   box-sizing: border-box;
 }
 
-html, body {
+html {
   margin: 0;
   padding: 0;
-  background: var(--paper);
+  background: #ecdcc0;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
   color: var(--ink);
   font-family: var(--serif);
   line-height: 1.85;
   -webkit-font-smoothing: antialiased;
+}
+
+/* 竹簡背景（固定） */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #ecdcc0 url("img/bg.jpg") center / cover no-repeat;
 }
 
 a {
@@ -47,7 +62,9 @@ a:hover {
 .sidebar {
   width: var(--sidebar-w);
   flex-shrink: 0;
-  background: var(--paper-alt);
+  background: rgba(244, 238, 225, 0.9);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   border-right: 1px solid var(--rule);
   display: flex;
   flex-direction: column;
@@ -369,8 +386,9 @@ a:hover {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(251, 248, 241, 0.92);
-  backdrop-filter: blur(8px);
+  background: rgba(255, 253, 248, 0.88);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   border-bottom: 1px solid var(--rule);
   padding: 0.65rem 1.5rem;
   display: flex;
@@ -441,10 +459,14 @@ a:hover {
 
 .content-wrap {
   max-width: 780px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 2.2rem 2rem 4rem;
+  width: calc(100% - 2rem);
+  margin: 1.25rem auto 1.5rem;
+  padding: 2.2rem 2rem 3.5rem;
   flex: 1;
+  background: rgba(255, 252, 245, 0.68);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  border-radius: 10px;
 }
 
 /* Home Overview */
@@ -748,8 +770,14 @@ a:hover {
 }
 
 .site-footer {
-  border-top: 1px solid var(--rule);
-  padding: 1.1rem 1.5rem;
+  max-width: 780px;
+  width: calc(100% - 2rem);
+  margin: 0 auto 1.25rem;
+  border-radius: 10px;
+  background: rgba(255, 252, 245, 0.68);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  padding: 0.9rem 1.5rem;
   text-align: center;
   font-size: 0.78rem;
   font-family: var(--sans);
